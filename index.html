@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>دورة عمل السيارات والسائقين - نظام المطار</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+        
+        .subtitle {
+            text-align: center;
+            color: #718096;
+            margin-bottom: 40px;
+            font-size: 1.1em;
+        }
+        
+        .workflow {
+            position: relative;
+            padding: 40px 20px;
+        }
+        
+        .step {
+            display: flex;
+            align-items: center;
+            margin-bottom: 30px;
+            animation: fadeIn 0.6s ease-in;
+            position: relative;
+        }
+        
+        .step:hover {
+            transform: translateX(-5px);
+            transition: 0.3s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-left: 20px;
+            flex-shrink: 0;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            z-index: 2;
+        }
+        
+        .step-content {
+            background: #f7fafc;
+            padding: 25px;
+            border-radius: 15px;
+            flex: 1;
+            border-right: 4px solid #667eea;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .step-title {
+            font-size: 1.3em;
+            color: #2d3748;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        
+        .step-status {
+            display: inline-block;
+            padding: 5px 15px;
+            background: #48bb78;
+            color: white;
+            border-radius: 20px;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+        
+        .step-description {
+            color: #4a5568;
+            line-height: 1.8;
+            margin-top: 10px;
+        }
+        
+        .connector {
+            position: absolute;
+            right: 49px;
+            top: 60px;
+            width: 4px;
+            height: calc(100% - 60px);
+            background: linear-gradient(to bottom, #667eea, #764ba2);
+            z-index: 1;
+        }
+        
+        .legend {
+            background: #edf2f7;
+            padding: 25px;
+            border-radius: 15px;
+            margin-top: 40px;
+        }
+        
+        .legend h3 {
+            color: #2d3748;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+        }
+        
+        .legend-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            margin-left: 15px;
+        }
+        
+        .status-available { background: #48bb78; }
+        .status-moving { background: #ed8936; }
+        .status-waiting { background: #ecc94b; }
+        .status-trip { background: #4299e1; }
+        .status-return { background: #9f7aea; }
+        
+        .info-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border-right: 4px solid #667eea;
+        }
+        
+        .info-box h3 {
+            color: #2d3748;
+            margin-bottom: 15px;
+        }
+        
+        .info-box ul {
+            list-style: none;
+            padding-right: 20px;
+        }
+        
+        .info-box li {
+            padding: 8px 0;
+            color: #4a5568;
+            position: relative;
+        }
+        
+        .info-box li:before {
+            content: "✓";
+            position: absolute;
+            right: -20px;
+            color: #48bb78;
+            font-weight: bold;
+        }
+        
+        .print-btn {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-size: 1.1em;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+            transition: 0.3s;
+        }
+        
+        .print-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+        }
+        
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .print-btn {
+                display: none;
+            }
+            .container {
+                box-shadow: none;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 1.8em;
+            }
+            .step {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .step-number {
+                margin-bottom: 15px;
+            }
+            .connector {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🚗 دورة عمل السيارات والسائقين</h1>
+        <p class="subtitle">نظام إدارة النقل في المطار</p>
+        
+        <div class="workflow">
+            <div class="connector"></div>
+            
+            <div class="step" style="animation-delay: 0.1s">
+                <div class="step-number">1</div>
+                <div class="step-content">
+                    <div class="step-title">🏁 بداية الدوام</div>
+                    <span class="step-status status-available">جاهز / متاح</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السائق يبدأ دوامه
+                        <br>• يتم ربط السائق بالسيارة
+                        <br>• حالة السيارة: جاهزة | حالة السائق: متاح للعمل
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.2s">
+                <div class="step-number">2</div>
+                <div class="step-content">
+                    <div class="step-title">🛣️ التوجه إلى منطقة التجمع (GY2)</div>
+                    <span class="step-status status-moving">في الطريق إلى GY2</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السيارة تتحرك من موقعها الحالي
+                        <br>• حالة مؤقتة لحين التكامل مع برنامج تشغيل السائق
+                        <br>• <strong>GY2:</strong> منطقة تجمع السيارات ومقر الشركة التشغيلية
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.3s">
+                <div class="step-number">3</div>
+                <div class="step-content">
+                    <div class="step-title">📍 الوصول إلى منطقة GY2</div>
+                    <span class="step-status status-available">متواجد في GY2</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السيارة تصل إلى منطقة التجمع
+                        <br>• يتم تمييز السيارة في النظام
+                        <br>• السيارة جاهزة لتلقي أمر التوصيل والتوزيع على الصالات
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.4s">
+                <div class="step-number">4</div>
+                <div class="step-content">
+                    <div class="step-title">🚕 التوجه إلى صالة الوصول</div>
+                    <span class="step-status status-moving">في الطريق إلى الصالة</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• يتم تحديد الصالة المستهدفة (مثال: صالة رقم 3)
+                        <br>• السيارة تتحرك من GY2 إلى الصالة المحددة
+                        <br>• يتم توزيع السائقين على الصالات من خلال الشركة التشغيلية
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.5s">
+                <div class="step-number">5</div>
+                <div class="step-content">
+                    <div class="step-title">✈️ الوصول إلى صالة الوصول</div>
+                    <span class="step-status status-available">متاحة في الصالة</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السيارة تصل إلى الصالة المحددة
+                        <br>• يتم التحديث: متاحة في الصالة رقم X
+                        <br>• السيارة والسائق يظهران عند موظف الاستقبال في المطار
+                        <br>• جاهزة لاستقبال طلب توصيل
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.6s">
+                <div class="step-number">6</div>
+                <div class="step-content">
+                    <div class="step-title">📋 تأكيد طلب توصيل (Order)</div>
+                    <span class="step-status status-waiting">في انتظار العميل</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• يتم تأكيد أمر توصيل على السيارة
+                        <br>• حالة رئيسية: على أمر توصيل
+                        <br>• حالة إضافية: في انتظار العميل
+                        <br>• السائق ينتظر العميل في الصالة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.7s">
+                <div class="step-number">7</div>
+                <div class="step-content">
+                    <div class="step-title">🚗💨 صعود العميل والتحرك</div>
+                    <span class="step-status status-trip">في الطريق للرحلة</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• العميل يصعد السيارة
+                        <br>• السيارة تتحرك متجهة للوجهة (حسب الحي/المنطقة)
+                        <br>• حالة رئيسية: رحلة / على أمر توصيل
+                        <br>• حالة إضافية: في الطريق إلى الوجهة
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.8s">
+                <div class="step-number">8</div>
+                <div class="step-content">
+                    <div class="step-title">📍 الوصول إلى الوجهة</div>
+                    <span class="step-status status-trip">وصل</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السائق يصل إلى الموقع المحدد
+                        <br>• السائق يحدث الحالة: "وصلت"
+                        <br>• العميل ينزل من السيارة
+                        <br>• يتم إنهاء الرحلة في النظام
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 0.9s">
+                <div class="step-number">9</div>
+                <div class="step-content">
+                    <div class="step-title">🔄 العودة (لفرع أو للمطار)</div>
+                    <span class="step-status status-return">في طريق العودة</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• بعد نزول العميل، السيارة تصبح جاهزة
+                        <br>• حالة رئيسية: جاهزة
+                        <br>• حالة إضافية: في الطريق إلى [الفرع/المطار/GY2]
+                        <br>• <strong>مهم:</strong> مدير التشغيل يمكنه توجيه السائق لفرع داخلي لطلب جديد
+                    </div>
+                </div>
+            </div>
+            
+            <div class="step" style="animation-delay: 1s">
+                <div class="step-number">10</div>
+                <div class="step-content">
+                    <div class="step-title">🔁 العودة إلى GY2 (إعادة الدورة)</div>
+                    <span class="step-status status-available">جاهزة في GY2</span>
+                    <div class="step-description">
+                        <strong>الإجراءات:</strong>
+                        <br>• السيارة تصل إلى منطقة GY2
+                        <br>• حالة السيارة: جاهزة في GY2
+                        <br>• <strong>الدورة تتكرر من جديد</strong> (العودة للخطوة 3)
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="legend">
+            <h3>📊 دليل حالات السيارة</h3>
+            <div class="legend-grid">
+                <div class="legend-item">
+                    <div class="legend-color status-available"></div>
+                    <div>
+                        <strong>جاهز / متاح</strong>
+                        <br><small>السيارة جاهزة لاستقبال طلب</small>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color status-moving"></div>
+                    <div>
+                        <strong>في الطريق</strong>
+                        <br><small>السيارة تتحرك لموقع محدد</small>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color status-waiting"></div>
+                    <div>
+                        <strong>في انتظار العميل</strong>
+                        <br><small>تم تأكيد الطلب وانتظار العميل</small>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color status-trip"></div>
+                    <div>
+                        <strong>رحلة / على أمر توصيل</strong>
+                        <br><small>العميل في السيارة أو وصل</small>
+                    </div>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color status-return"></div>
+                    <div>
+                        <strong>في طريق العودة</strong>
+                        <br><small>بعد إنهاء الرحلة والعودة</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <h3>⚙️ نقاط مهمة للتطبيق</h3>
+            <ul>
+                <li>كل تحديث على أرض الواقع يجب أن يتم في النظام فوراً</li>
+                <li>السائق مسؤول عن تحديث حالته في كل خطوة</li>
+                <li>النظام يعكس الموقع والحالة الفعلية للسيارة في الوقت الحقيقي</li>
+                <li>يتم الربط لاحقاً مع برنامج تشغيل السائق للتحديث التلقائي</li>
+                <li>مدير التشغيل لديه صلاحية إعادة توجيه السيارات حسب الطلب</li>
+                <li>الهدف: تتبع دقيق وكفاءة عالية في توزيع الطلبات</li>
+            </ul>
+        </div>
+        
+        <div class="info-box" style="margin-top: 20px;">
+            <h3>🎯 أهداف النظام</h3>
+            <ul>
+                <li>تتبع دقيق لموقع وحالة كل سيارة في الوقت الفعلي</li>
+                <li>كفاءة عالية في توزيع الطلبات على السائقين</li>
+                <li>شفافية كاملة لموظفي الاستقبال والعملاء</li>
+                <li>إمكانية إعادة توجيه السيارات حسب الحاجة والطلب</li>
+                <li>تحسين تجربة العميل بتقليل وقت الانتظار</li>
+            </ul>
+        </div>
+    </div>
+    
+    <button class="print-btn" onclick="window.print()">🖨️ طباعة / حفظ PDF</button>
+</body>
+</html>
